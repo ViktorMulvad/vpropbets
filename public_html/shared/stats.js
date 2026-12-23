@@ -21,25 +21,6 @@ export function profit({ result, units: u, odds, booked }) {
   return 0;
 }
 
-export function judge(side, line, actual) {
-  if (actual === line) return 'void';
-  return (actual > line) === (side === 'over') ? 'won' : 'lost';
-}
-
-// A staker can take another line than the published one, so the published
-// verdict only carries over when it also decides the staker's line.
-export function trackResult(track, bet) {
-  if (track.result) return track.result;
-  if (bet.result === 'pending') return 'pending';
-  if (bet.legs || track.line == null || track.line === bet.line) return bet.result;
-  if (bet.actual != null) return judge(bet.side, track.line, bet.actual);
-  if (bet.result === 'void') return 'void';
-  const easier = bet.side === 'under' ? track.line > bet.line : track.line < bet.line;
-  if (bet.result === 'won' && easier) return 'won';
-  if (bet.result === 'lost' && !easier) return 'lost';
-  return 'pending';
-}
-
 // Profit for every unit staked on settled bets. Void bets count as staked.
 const roi = (won, staked) => (staked ? (won / staked) * 100 : null);
 

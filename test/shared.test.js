@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseBets } from '../public/shared/parse.js';
-import { fmtKickoff, toUtc, parts, toLocalInput, fromLocalInput } from '../public/shared/time.js';
-import { guessLeague } from '../public/shared/leagues.js';
-import { readHistory, openHistory } from '../public/shared/history.js';
-import { betTitle, round2, units, signed, summarise, breakdown, trackResult, judge } from '../public/shared/stats.js';
+import { fmtKickoff, toUtc, parts, toLocalInput, fromLocalInput } from '../public_html/shared/time.js';
+import { readHistory, openHistory } from '../public_html/shared/history.js';
+import { betTitle, round2, units, signed, summarise, breakdown } from '../public_html/shared/stats.js';
 import { EXAMPLE, NOW } from './example.js';
+import { php, SHEET } from './php.js';
 
 const TZ = 'Europe/Copenhagen';
-const parse = (t, now = NOW) => parseBets(t, { now, tz: TZ });
+const parse = (t, now = NOW) => php('parseBets', t, now, TZ);
+const guessLeague = (...a) => php('guessLeague', ...a), trackResult = (...a) => php('trackResult', { result: null, ...a[0] }, a[1]), judge = (...a) => php('judge', ...a);
 
 test('the example format is read and written back word for word', () => {
   const { matches, errors } = parse(EXAMPLE);
@@ -104,8 +104,9 @@ test('a staker on another line gets their own verdict, or none when it is unclea
 });
 
 test('the earlier results give the totals the sheet shows, with every bet counted once', () => {
-  const csv = readFileSync(new URL('../history/spread.csv', import.meta.url), 'utf8');
+  const csv = readFileSync(SHEET, 'utf8').replace(/^<\?php.*\n/, '');
   const { rows, errors, notes } = readHistory(csv);
+  assert.deepEqual(php('readHistory', csv), { rows, errors, notes }, 'the server and the browser read the same');
   assert.deepEqual(errors, []);
   assert.deepEqual([rows.length, notes.twice.length, notes.odd.length], [24215, 100, 21]);
   assert.deepEqual(notes.comma, [10541, 16541, 16877]);
@@ -126,12 +127,15 @@ test('the earlier results give the totals the sheet shows, with every bet counte
   assert.deepEqual(all.Total, [round2(4186.78 + 0.63 + 1.05), 32752.75 + 1.75, '12.79', 24315, '1.82', '1.35']);
 });
 
+const DANISH = 'Match;League;Date;Bet;Odds;Stake;Bookmaker;Result\n"Lens - ""Lyon""";Ligue 1;2026-02-20;Lens over 9,5 Shots;1,9;1;Betano;0,9\nA - B;L;2026-02-21;A over 1.5 Cards;2;1;Betano;\n';
+
 test('a sheet that does not fit is explained by row', () => {
   const head = 'Match,League,Date,Bet,Odds,Stake,Bookmaker,Result\n';
   assert.match(readHistory('Match,Date\n').errors[0].message, /Missing: League, Bet/);
   const bad = readHistory(`${head}Lens - Lyon,Ligue 1,2026-02-30,Lens over 9.5 Shots,1.9,1,Betano,0.9\nLens,Ligue 1,2026-02-20,Lens over 9.5 Shots,1.9,1,Betano,0.9\nLens - Lyon,Ligue 1,2026-02-20,Lens over 9.5 Shots,x,1,Betano,0.9`);
   assert.deepEqual(bad.errors.map((e) => e.row), [2, 3, 4]);
-  const danish = readHistory('Match;League;Date;Bet;Odds;Stake;Bookmaker;Result\n"Lens - ""Lyon""";Ligue 1;2026-02-20;Lens over 9,5 Shots;1,9;1;Betano;0,9\nA - B;L;2026-02-21;A over 1.5 Cards;2;1;Betano;\n');
+  const danish = readHistory(DANISH);
+  assert.deepEqual(php('readHistory', DANISH), danish);
   assert.deepEqual([danish.rows, danish.notes.open], [[['Lens - "Lyon"', 'Ligue 1', '2026-02-20', 'Lens over 9,5 Shots', 1.9, 1, 'Betano', 0.9]], [3]]);
   const [one] = openHistory({ source: 'S', rows: danish.rows }, 'Europe/Copenhagen');
   assert.deepEqual([one.home, one.away, one.line, one.market, one.result, betTitle(one)], ['Lens', '"Lyon"', 9.5, 'Shots', 'won', 'Lens over 9.5 Shots']);

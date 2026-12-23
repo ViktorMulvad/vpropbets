@@ -2,15 +2,18 @@
 
 A site for sharing bets with your stakers. You publish and settle in the admin panel (`/admin`), they follow along on the staker page (`/feed`).
 
-## Start it
+## Put it on a web host
 
-You need [Node.js](https://nodejs.org) 22.13 or newer. There is nothing else to install.
+Any ordinary web host with PHP 8.1 or newer, MySQL and `.htaccess` works, for example Simply.com. There is nothing to install or build.
 
-```bash
-npm start
-```
+1. Copy `public_html/app/config.example.php` to `public_html/app/config.php`. Fill in the four database details from the control panel of the host, and a `setup_code` of your own.
+2. Upload everything inside `public_html` to the folder of the same name on the host. The site needs a domain or a subdomain to itself. If the domain already has a site, make a subdomain with its own folder and upload to that folder.
+3. Turn on https, and forced https, in the control panel.
+4. Open `/setup` on your domain, enter the setup code and choose your site name and admin login.
 
-The first time, the terminal prints a setup code. Open `http://localhost:3000/setup`, enter the code and choose your site name and admin login.
+The tables are made on the first visit. They are named `vpropbets_…`, so the database can be shared with another site.
+
+**When you update the site**, upload the new files over the old ones, but keep your own `app/config.php`.
 
 ## Daily use
 
@@ -36,37 +39,25 @@ Tracked
 
 ## Earlier results
 
-`history/spread.csv` holds your results from before the site: 24315 rows, of which 100 repeat an earlier row and are left out. The other 24215 bets are read in the first time the site starts and are part of the Spread. Under **Results → Earlier** you can check the totals, replace them with a new CSV file or remove them.
+`public_html/app/spread.csv.php` holds your results from before the site: 24315 rows, of which 100 repeat an earlier row and are left out. The other 24215 bets are read in on the first visit and are part of the Spread. Under **Results → Earlier** you can check the totals, replace them with a new CSV file or remove them.
 
-A file needs the columns Match, League, Date, Bet, Odds, Stake, Bookmaker and Result (the profit in units). To start without earlier results, delete the file before the first start.
-
-## Put it online
-
-Any host that runs one Node process (or the `Dockerfile`) and has a **persistent disk** works, for example Railway, Fly.io, Render or your own server. Hosts without a disk, such as Vercel or Netlify, do not.
-
-| Setting | What it does |
-| --- | --- |
-| `SITE_URL` | The public address, like `https://tips.example.com`. Use https, so logins are protected. |
-| `TRUST_PROXY=1` | Set this when the host puts its own proxy in front, which the ones above do. |
-| `DB_FILE` | Where the data is kept. Default `data/vpropbets.db`. Must be on the persistent disk. |
-| `PORT` | Default 3000. Most hosts set it themselves. |
-| `SETUP_CODE` | Your own setup code in place of a random one. |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Pings your Telegram channel when picks are published. Create a bot with @BotFather and make it an admin of the channel. |
-
-For example on Railway:
-
-1. Create a project from the GitHub repository. The `Dockerfile` is used as it is.
-2. Add a volume to the service with the mount path `/app/data`.
-3. Generate a domain, then set `SITE_URL` to it (with https) and `TRUST_PROXY` to `1`.
-4. Open the log, copy the setup code, and go to `/setup` on your domain.
-
-Run one copy at a time. Everything is in the database file (plus its `-wal` file while running): to back up, stop the site and copy the `data` folder.
+A file needs the columns Match, League, Date, Bet, Odds, Stake, Bookmaker and Result (the profit in units). To start without earlier results, delete the file before the first visit.
 
 ## Good to know
 
 - No emails are sent. Invites and new passwords are links that you copy and send yourself. When a staker presses Forgot password, it shows up under Stakers.
-- Locked out as admin? Start once with `RESET_ADMIN=you@example.com npm start` and open the link it prints.
+- Locked out as admin? Write your email as `reset_admin` in `app/config.php` and open `/set-password?token=` followed by your setup code. Empty `reset_admin` again afterwards.
+- To ping a Telegram channel when picks are published, create a bot with @BotFather, make it an admin of the channel, and fill in `telegram_bot_token`, `telegram_chat_id` and `site_url` in `app/config.php`.
+- Everything is in the database. To back up, export it from the control panel of the host.
 
 ## For developers
 
-No dependencies and no build step. `lib/api.js` holds every rule, `public/shared/` the bet format and the maths, `public/js/` the pages. Run the tests with `npm test`.
+No dependencies and no build step. `app/api.php` holds every rule, `app/bets.php` the bet format, `app/store.php` the database, `js/` and `shared/` the pages.
+
+The tests need Node.js 22, PHP and a MySQL server where the user may create databases named `vpb_…`:
+
+```bash
+TEST_DB='user:password@127.0.0.1:3306' npm test
+```
+
+Without `TEST_DB` only the tests that need no database are run.

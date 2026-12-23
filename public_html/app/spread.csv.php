@@ -1,3 +1,4 @@
+<?php exit; // The bets below are for signed-in stakers only, so this file shows nothing when opened. ?>
 Match,League,Date,Bet,Odds,Stake,Bookmaker,Result
 Aston Villa - Southampton,Premier League,2022-09-16,Aston Villa under 12.5 Shots,2,0.75,Bet365,0.75
 Aston Villa - Southampton,Premier League,2022-09-16,Total under 25.5 Shots,1.8,1.25,Bet365,1

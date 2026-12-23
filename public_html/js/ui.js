@@ -33,8 +33,10 @@ export const logo = (name) => h`<span class="logo">${card}<span>${name}</span></
 
 // ---- server ---------------------------------------------------------------
 const http = async (method, path, body) => {
-  const r = await fetch(path, {
-    method, credentials: 'same-origin',
+  // Some web hosts only let GET and POST through, so the rest travel as a POST.
+  const plain = method === 'GET' || method === 'POST';
+  const r = await fetch(plain ? path : `${path}?as=${method}`, {
+    method: plain ? method : 'POST', credentials: 'same-origin',
     headers: { 'x-requested-with': 'app', ...(body && { 'content-type': 'application/json' }) },
     body: body && JSON.stringify(body),
   });

@@ -2,10 +2,25 @@
 // published here. Columns: Match, League, Date, Bet, Odds, Stake, Bookmaker, Result,
 // where Result is the profit in units. That number is used as it stands, so the totals
 // follow the sheet even where a result was typed by hand.
-import { readLegs } from './parse.js';
 import { toUtc } from './time.js';
 
 export const COLUMNS = ['Match', 'League', 'Date', 'Bet', 'Odds', 'Stake', 'Bookmaker', 'Result'];
+
+const LEG = /^(.+?)\s+(over|under)\s+(\d+(?:[.,]\d+)?)\s+(.+)$/i;
+function readLegs(text) {
+  // Split on " & ", but keep an "&" that belongs to a team name.
+  const legs = [];
+  let held = '';
+  for (const piece of text.split(' & ')) {
+    held = held ? `${held} & ${piece}` : piece;
+    const m = LEG.exec(held);
+    if (m) {
+      legs.push({ selection: m[1].trim(), side: m[2].toLowerCase(), line: Number(m[3].replace(',', '.')), market: m[4].trim().replace(/^./, (c) => c.toUpperCase()) });
+      held = '';
+    }
+  }
+  return held || !legs.length ? null : legs;
+}
 
 function readCsv(text) {
   const s = String(text).replace(/^\ufeff/, ''), head = s.split('\n', 1)[0];

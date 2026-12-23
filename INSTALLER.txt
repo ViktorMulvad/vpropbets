@@ -1,0 +1,34 @@
+VPROPBETS PÅ DIT WEBHOTEL
+
+1. UDFYLD OPSÆTNINGEN
+   Åbn public_html/app/config.php i Notesblok (Mac: TextEdit).
+   Skriv de fire databaseoplysninger mellem anførselstegnene:
+     db_host      serveren
+     db_name      databasens navn
+     db_user      brugernavnet
+     db_password  adgangskoden
+   Hos Simply står de i velkomstmailen og i kontrolpanelet under MySQL.
+   Din setup_code står i samme fil. Du skal bruge den i trin 4.
+
+2. UPLOAD FILERNE
+   Upload alt INDE I mappen public_html til mappen public_html på webhotellet,
+   med filhåndteringen i kontrolpanelet eller et FTP-program som FileZilla.
+   Filen .htaccess skal med. Den kan være skjult på din computer.
+
+   Ligger der allerede en hjemmeside på domænet, så upload ikke oven i den.
+   Opret et subdomæne med sin egen mappe, fx bets.ditdomæne.dk, og upload dertil.
+
+3. SLÅ HTTPS TIL
+   Slå https (SSL) og "Force HTTPS" til for domænet i kontrolpanelet.
+
+4. OPRET DIG SOM ADMIN
+   Åbn dit domæne med /setup bagefter, fx https://www.ditdomæne.dk/setup,
+   og skriv din setup_code. Dine 24.215 tidligere spil er der fra start.
+
+HVIS NOGET DRILLER
+   Siden skriver selv, hvad der er galt, fx hvis databasen ikke tager imod
+   adgangskoden, eller hvis PHP er ældre end 8.1. Hos Simply vælger du
+   PHP-versionen i kontrolpanelet under Website > Sæt PHP-version.
+
+NÅR DU FÅR EN NY UDGAVE
+   Upload de nye filer oven i de gamle, men behold din egen app/config.php.

@@ -13,10 +13,6 @@ function formatter(tz) {
   return cache.get(tz);
 }
 
-export function validZone(tz) {
-  try { formatter(tz); return true; } catch { return false; }
-}
-
 export function parts(ms, tz) {
   const p = {};
   for (const x of formatter(tz).formatToParts(ms)) p[x.type] = Number(x.value);
