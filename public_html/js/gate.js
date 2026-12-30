@@ -45,9 +45,9 @@ export function setPassword(root, { settings, setSession, query }) {
   onSubmit($('form', root), async (v) => setSession(await api('POST', '/api/set-password', { ...v, token: query.get('token') || '' }), true));
 }
 
-export function setup(root, { settings, setSession }) {
+export function setup(root, { settings, setSession, query }) {
   paint(root, single(settings, h`<section class="panel"><header><h2>Set up your site</h2><p>This makes you the admin. It is only asked once.</p></header><div class="body"><form>
-    <label class="field"><span class="label">Setup code</span><input class="input" name="code" autocomplete="off" required><span class="hint">The setup_code in app/config.php on your web host.</span></label>
+    <label class="field"><span class="label">Setup code</span><input class="input" name="code" autocomplete="off" value="${query.get('code') || ''}" required><span class="hint">The setup_code in app/config.php on your web host.</span></label>
     <label class="field"><span class="label">Site name</span><input class="input" name="siteName" maxlength="40" value="${settings.siteName}" required><span class="hint">Shown to your stakers. You can change it later.</span></label>
     <label class="field"><span class="label">Your name</span><input class="input" name="name" autocomplete="name" maxlength="80" required></label>${mail()}${passwordField('Password (at least 8 characters)', 'password', 'new-password')}
     <p class="formerr" role="alert"></p><button class="btn hot" type="submit">Create admin account</button></form></div></section>`));

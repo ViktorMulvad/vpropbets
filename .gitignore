@@ -1,2 +1,4 @@
 node_modules/
 public_html/app/config.php
+install.php
+!tools/install.php

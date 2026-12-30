@@ -1,34 +1,18 @@
 VPROPBETS PÅ DIT WEBHOTEL
 
-1. UDFYLD OPSÆTNINGEN
-   Åbn public_html/app/config.php i Notesblok (Mac: TextEdit).
-   Skriv de fire databaseoplysninger mellem anførselstegnene:
-     db_host      serveren
-     db_name      databasens navn
-     db_user      brugernavnet
-     db_password  adgangskoden
-   Hos Simply står de i velkomstmailen og i kontrolpanelet under MySQL.
-   Din setup_code står i samme fil. Du skal bruge den i trin 4.
+1. Slå https (SSL) til for domænet i kontrolpanelet.
 
-2. UPLOAD FILERNE
-   Upload alt INDE I mappen public_html til mappen public_html på webhotellet,
-   med filhåndteringen i kontrolpanelet eller et FTP-program som FileZilla.
-   Filen .htaccess skal med. Den kan være skjult på din computer.
+2. Upload install.php til mappen public_html i filhåndteringen.
+   Den skal ikke pakkes ud.
 
-   Ligger der allerede en hjemmeside på domænet, så upload ikke oven i den.
-   Opret et subdomæne med sin egen mappe, fx bets.ditdomæne.dk, og upload dertil.
+3. Åbn https://ditdomæne.dk/install.php, og skriv din kode og de fire
+   databaseoplysninger. Hos Simply står de i kontrolpanelet under MySQL.
 
-3. SLÅ HTTPS TIL
-   Slå https (SSL) og "Force HTTPS" til for domænet i kontrolpanelet.
+4. Tryk Installer, og opret dig som admin.
 
-4. OPRET DIG SOM ADMIN
-   Åbn dit domæne med /setup bagefter, fx https://www.ditdomæne.dk/setup,
-   og skriv din setup_code. Dine 24.215 tidligere spil er der fra start.
+Filen lægger selv siden på plads og sletter sig selv bagefter.
+Er noget forkert, skriver den hvad.
 
-HVIS NOGET DRILLER
-   Siden skriver selv, hvad der er galt, fx hvis databasen ikke tager imod
-   adgangskoden, eller hvis PHP er ældre end 8.1. Hos Simply vælger du
-   PHP-versionen i kontrolpanelet under Website > Sæt PHP-version.
-
-NÅR DU FÅR EN NY UDGAVE
-   Upload de nye filer oven i de gamle, men behold din egen app/config.php.
+NY UDGAVE
+   Upload den nye install.php, og åbn den på samme måde. Du beholder alle
+   bets, stakers og indstillinger. Koden er setup_code i app/config.php.

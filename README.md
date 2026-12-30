@@ -6,14 +6,23 @@ A site for sharing bets with your stakers. You publish and settle in the admin p
 
 Any ordinary web host with PHP 8.1 or newer, MySQL and `.htaccess` works, for example Simply.com. There is nothing to install or build.
 
-1. Copy `public_html/app/config.example.php` to `public_html/app/config.php`. Fill in the four database details from the control panel of the host, and a `setup_code` of your own.
-2. Upload everything inside `public_html` to the folder of the same name on the host. The site needs a domain or a subdomain to itself. If the domain already has a site, make a subdomain with its own folder and upload to that folder.
-3. Turn on https, and forced https, in the control panel.
-4. Open `/setup` on your domain, enter the setup code and choose your site name and admin login.
+The easy way is one file that does the rest:
+
+```bash
+php tools/make-installer.php "a code of your own" install.php
+```
+
+1. Turn on https in the control panel of the host.
+2. Upload `install.php` to the web folder (`public_html`) and open it in the browser, for example `https://www.example.com/install.php`.
+3. Enter the code and the four database details from the control panel. The file puts the site in place, deletes itself and sends you on to choose your admin login.
+
+By hand: copy `public_html/app/config.example.php` to `public_html/app/config.php`, fill it in, upload everything inside `public_html`, and open `/setup`.
+
+The site needs a domain or a subdomain to itself. If the domain already has a site, make a subdomain with its own folder and use that folder.
 
 The tables are made on the first visit. They are named `vpropbets_…`, so the database can be shared with another site.
 
-**When you update the site**, upload the new files over the old ones, but keep your own `app/config.php`.
+**To update the site**, make a new `install.php`, upload it and open it. It asks for the `setup_code` from `app/config.php` and keeps your settings, bets and stakers.
 
 ## Daily use
 
