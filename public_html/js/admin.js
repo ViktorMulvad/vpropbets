@@ -1,7 +1,7 @@
 import { h, paint, $, $$, icon, api, toast, oops, dialog, confirmDialog, onSubmit, menu, options, pager, copyText } from './ui.js';
 import { betLines, groupByMatch, slip, pastBets } from './staker.js';
 import { verdict } from './stats-view.js';
-import { betTitle, units, signed, breakdown, round2 } from '/shared/stats.js';
+import { betTitle, units, signed, breakdown, round2, profit } from '/shared/stats.js';
 import { fmtKickoff, fmtDate, toLocalInput, fromLocalInput } from '/shared/time.js';
 import { readHistory, openHistory, COLUMNS } from '/shared/history.js';
 
@@ -145,6 +145,7 @@ export async function resultsPage(root, { settings, refreshCounts }) {
     }[tab];
     paint(root, h`<div class="page mid"><div class="headline"><h1>Results</h1>
       <div class="seg four" role="group" aria-label="Show">${tabs.map(([id, label]) => h`<button data-tab="${id}" aria-pressed="${String(id === tab)}">${label} (${id === 'earlier' ? data.history?.count ?? 0 : g[id].length})</button>`)}</div></div>
+      ${tab === 'settled' && (list.length > 0 || data.history) && h`<div class="headline"><p>Every settled pick and your earlier results in one file, as they count in the Spread.</p><button class="btn small" data-download>Download as CSV</button></div>`}
       ${tab === 'earlier' ? h`<div data-earlier></div>` : !list.length ? h`<div class="panel empty"><h3>${empty[0]}</h3><p>${empty[1]}</p></div>`
         : tab === 'settle' ? h`<p class="lead">Type the final count and every bet on it is settled, also for stakers who took another line. Or mark a bet by hand.</p>${groupByMatch(rows).map((m) => {
           const counts = [...new Map(m.filter((b) => !b.legs).map((b) => [countKey(b), b])).keys()];
@@ -177,6 +178,20 @@ export async function resultsPage(root, { settings, refreshCounts }) {
       },
     });
   }
+  // Made here in the browser from what the site already has, with the headings of the sheet.
+  async function download() {
+    const [{ rows }, { bets }] = await Promise.all([api('GET', '/api/history'), api('GET', '/api/admin/bets')]);
+    const own = bets.filter((b) => !b.removed && b.board === 'picks' && b.result !== 'pending').sort((a, b) => a.kickoff - b.kickoff || a.order - b.order)
+      .map((b) => [`${b.home} - ${b.away}`, b.league, toLocalInput(b.kickoff, tz).slice(0, 10), betTitle(b), b.odds, b.units, b.bookmaker, Math.round(profit(b) * 1e6) / 1e6]);
+    const cell = (v) => (/[",;\r\n]/.test(v) ? `"${String(v).replaceAll('"', '""')}"` : v);
+    const text = [COLUMNS, ...rows, ...own].map((r) => `${r.map(cell).join(',')}\r\n`).join('');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff', text], { type: 'text/csv;charset=utf-8' })); // the mark lets Excel read ø and é
+    a.download = `spread-${toLocalInput(Date.now(), tz).slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    toast(`${plural(rows.length + own.length, 'bet')} downloaded`);
+  }
   const patch = async (id, body, done) => { try { await api('PATCH', `/api/admin/bets/${id}`, body); toast(done); await reload(); } catch (e) { oops(e); } };
 
   root.onclick = async (e) => {
@@ -186,6 +201,7 @@ export async function resultsPage(root, { settings, refreshCounts }) {
     if (d.tab) { tab = d.tab; page = 1; show(); $(`[data-tab=${tab}]`, root).focus(); }
     if (d.page) { page = +d.page; show(); scrollTo(0, 0); }
     if (d.set) { b.disabled = true; try { await settle({ results: { [d.id]: d.set } }); } catch (x) { oops(x); b.disabled = false; } }
+    if (d.download != null) { b.disabled = true; await download().catch(oops); b.disabled = false; }
     if (d.restore) patch(d.restore, { removed: false }, 'Put back');
     if (d.more) {
       const bet = data.bets.find((x) => x.id === d.more), set = (result) => () => settle({ results: { [bet.id]: result } }).catch(oops);

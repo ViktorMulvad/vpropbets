@@ -50,6 +50,8 @@ Tracked
 
 `public_html/app/spread.csv.php` holds your results from before the site: 24315 rows, of which 100 repeat an earlier row and are left out. The other 24215 bets are read in on the first visit and are part of the Spread. Under **Results → Earlier** you can check the totals, replace them with a new CSV file or remove them.
 
+Under **Results → Settled**, Download as CSV gives every settled pick and the earlier results in one file with the same columns. It is a copy for your own use: reading it back in under Earlier would count the picks from the site twice.
+
 A file needs the columns Match, League, Date, Bet, Odds, Stake, Bookmaker and Result (the profit in units). To start without earlier results, delete the file before the first visit.
 
 ## Good to know
